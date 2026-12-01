@@ -120,10 +120,10 @@ Prediction: `study_type` 4/10 → 8/10.
 
 ### Change
 - `pubmed.py` stores the `PublicationType` list.
-- `extrator.py`: `tipo_pelo_pubmed()` maps, in order of specificity, `Meta-Analysis` → `meta_analysis`, `Systematic Review` → `systematic_review`, `Randomized Controlled Trial` → `RCT`, `Observational Study` → `observational`, `Review` → `narrative_review`. If none match, the LLM's answer is kept. A new column `study_type_fonte` records the source (`pubmed` / `llm`).
+- `extractor.py`: `study_type_from_pubmed()` maps, in order of specificity, `Meta-Analysis` → `meta_analysis`, `Systematic Review` → `systematic_review`, `Randomized Controlled Trial` → `RCT`, `Observational Study` → `observational`, `Review` → `narrative_review`. If none match, the LLM's answer is kept. A new column `study_type_source` records the source (`pubmed` / `llm`).
 
 ### Measurement procedure
-`reavaliar.py` re-downloads the **same 10 PMIDs**, runs the new extractor and compares each field with the baseline:
+`reevaluate.py` re-downloads the **same 10 PMIDs**, runs the new extractor and compares each field with the baseline:
 - same value → baseline score carried over (the same text deserves the same score);
 - different value → left blank and re-scored by hand.
 

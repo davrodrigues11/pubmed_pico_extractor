@@ -5,8 +5,5 @@ __pycache__/
 # Excel lock files (created while a file is open in Excel)
 ~$*
 
-# Personal working notes (in Portuguese, not for the public repo)
-notas_avaliacao_claude.md
-
-# Old CSV evaluation file (replaced by para_avaliar.xlsx)
-dados/para_avaliar.csv
+# Personal study notes, not part of the project
+notas_pt/

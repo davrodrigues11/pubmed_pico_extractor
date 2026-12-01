@@ -16,10 +16,10 @@ search term ──► PubMed E-utilities ──► abstracts ──► LLM + JSO
 | File | Role |
 |---|---|
 | `pubmed.py` | Searches PubMed and downloads titles and abstracts (no LLM) |
-| `extrator.py` | Sends each abstract to the LLM with a strict JSON schema and cleans the output |
-| `main.py` | Runs the pipeline and writes `dados/resultados.csv/.xlsx` plus a random evaluation sample |
-| `avaliar.py` | Reads the manually scored sample and reports accuracy per field |
-| `reavaliar.py` | Re-runs the current extractor on the **same** evaluated articles; carries over scores for unchanged values so only changed values need re-scoring |
+| `extractor.py` | Sends each abstract to the LLM with a strict JSON schema and cleans the output |
+| `main.py` | Runs the pipeline and writes `data/results.csv/.xlsx` plus a random evaluation sample |
+| `evaluate.py` | Reads the manually scored sample and reports accuracy per field |
+| `reevaluate.py` | Re-runs the current extractor on the **same** evaluated articles; carries over scores for unchanged values so only changed values need re-scoring |
 
 Extracted fields: `study_type`, `population`, `sample_size`, `intervention`, `comparison`, `outcome`, `main_result`.
 
@@ -52,7 +52,7 @@ Full rubric, per-article scores, hard calls and limitations are in **[EVALUATION
 - PubMed says `Meta-Analysis`, `Systematic Review`, `Randomized Controlled Trial`, `Observational Study` or `Review` → use it;
 - PubMed only says `Journal Article` → keep the LLM's answer.
 
-Measured on the **same 10 articles** (`reavaliar.py`): 4 `study_type` errors fixed, none introduced. **40% → 80%.**
+Measured on the **same 10 articles** (`reevaluate.py`): 4 `study_type` errors fixed, none introduced. **40% → 80%.**
 
 Two unexpected findings:
 - **Temperature 0 is not fully deterministic.** Two fields I did not touch changed wording between runs (GPU floating-point effects). One was harmless; the other flipped the meaning of a result (*"high accuracy for entire records"*, while the abstract reports a record-level PPV of 0.08). This is why a fixed sample and re-scoring of every changed value matter.
@@ -94,16 +94,16 @@ Requirements: Python 3.10+, [Ollama](https://ollama.com) running locally.
 ```bash
 pip install -r requirements.txt
 ollama pull llama3.2:3b
-python main.py                      # retrieve + extract -> dados/
-# open dados/para_avaliar.xlsx and fill the yellow ok_* columns with 1/0
-python avaliar.py                   # accuracy per field
+python main.py                      # retrieve + extract -> data/
+# open data/eval_sample.xlsx and fill the yellow ok_* columns with 1/0
+python evaluate.py                  # accuracy per field
 
 # after changing the code: same articles, only changed values left blank
-python reavaliar.py iter2           # -> dados/para_avaliar_iter2.xlsx
-python avaliar.py para_avaliar_iter2.xlsx
+python reevaluate.py iter2          # -> data/eval_sample_iter2.xlsx
+python evaluate.py eval_sample_iter2.xlsx
 ```
 
-Change the topic in `main.py` (`TEMA`); PubMed search syntax is supported.
+Change the topic in `main.py` (`TOPIC`); PubMed search syntax is supported.
 
 ## Next steps
 
@@ -113,4 +113,3 @@ Planned improvements, each to be **measured with the same evaluation**:
 - automatic check that numbers (e.g. `sample_size`) actually appear in the abstract
 - compare against a larger model on the same sample
 
-*Code comments are in Portuguese (written while learning); documentation is in English.*
